@@ -1,0 +1,54 @@
+
+name: Build Windows EXE and attach to Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          $source = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Filter "pc_build_manager.py" -Recurse -File | Select-Object -First 1
+
+          if (-not $source) {
+            throw "pc_build_manager.py was not found in the repository."
+          }
+
+          Set-Location $source.DirectoryName
+
+          pyinstaller --noconfirm --clean --onefile --windowed --name DikshantPCBuildManager $source.FullName
+
+          $exe = Join-Path $source.DirectoryName "dist\DikshantPCBuildManager.exe"
+
+          if (-not (Test-Path $exe)) {
+            throw "EXE build failed."
+          }
+
+          "EXE_PATH=$exe" >> $env:GITHUB_ENV
+
+      - name: Upload EXE to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload $env:GITHUB_REF_NAME "$env:EXE_PATH" --clobber
