@@ -1,0 +1,5 @@
+Project: Dikshant Kumar Yadav - PC Build Manager
+Project owner / maintainer: Dikshant Kumar Yadav
+Purpose: personal PC component price tracking and preliminary compatibility checks.
+Implementation: Python Tkinter GUI with a local SQLite database.
+Unknown specifications are not treated as compatible.
